@@ -19,137 +19,6 @@
 - **Sandsackrechner:** Berechnung des Bedarfs an Sandsäcken, Füllmaterial und Transportkapazitäten für Hochwassereinsätze
 
 
-
-## Dateistruktur
-
-```
-FOKUS/
-├── .github/
-│   └── workflows/
-│       └── build.yml
-├── .gitignore
-├── LICENSE.md
-├── README.md
-├── capacitor.config.json
-├── logo.ico
-├── main.js
-├── package.json
-├── preload.js
-├── scripts/
-│   └── generate-gemini-changelog.js
-└── www/
-    ├── app.js
-    ├── assets/
-    │   ├── intro.mp4
-    │   └── logo.png
-    ├── core/
-    │   ├── BOS_Funkrufnamen.json
-    │   ├── base.css
-    │   ├── bos_parser.js
-    │   ├── etb_core.js
-    │   ├── etb_ui.js
-    │   ├── focus_guard.js
-    │   ├── handover_bundle.js
-    │   ├── leaflet-custom.css
-    │   ├── leaflet/
-    │   │   ├── leaflet-geoman.css
-    │   │   ├── leaflet-geoman.min.js
-    │   │   ├── leaflet.css
-    │   │   └── leaflet.js
-    │   ├── mission_manager.js
-    │   ├── offline_tiles.js
-    │   ├── qrcode.min.js
-    │   ├── sidebar.js
-    │   └── sync_client.js
-    ├── einsatzarten/
-    │   ├── br/
-    │   │   ├── br.css
-    │   │   ├── br.html
-    │   │   └── br.js
-    │   ├── einsatz/
-    │   │   ├── einsatz.css
-    │   │   ├── einsatz.html
-    │   │   └── einsatz.js
-    │   └── umzug/
-    │       ├── umzug.css
-    │       ├── umzug.html
-    │       └── umzug.js
-    ├── fachmodule/
-    │   ├── agt/
-    │   │   ├── agt.css
-    │   │   ├── agt.html
-    │   │   └── agt.js
-    │   ├── kontakt/
-    │   │   ├── kontakt.css
-    │   │   ├── kontakt.html
-    │   │   └── kontakt.js
-    │   ├── material/
-    │   │   ├── material.html
-    │   │   └── material.js
-    │   ├── nachschlagewerk/
-    │   │   ├── nachschlagewerk.html
-    │   │   └── nachschlagewerk.js
-    │   ├── stab/
-    │   │   ├── stab.html
-    │   │   └── stab.js
-    │   ├── vordrucke/
-    │   │   ├── templates/
-    │   │   │   ├── ebb/
-    │   │   │   │   ├── 06-B_ASH_Erfassungsbogen.docx
-    │   │   │   │   ├── BT_Erfassungsbogen.docx
-    │   │   │   │   ├── B_Erfassungsbogen.docx
-    │   │   │   │   ├── BrB_Erfassungsbogen.docx
-    │   │   │   │   └── E_Erfassungsbogen.docx
-    │   │   │   ├── einheiten/
-    │   │   │   │   ├── 39. uebersicht_angeforderte_kraefte.docx
-    │   │   │   │   ├── 40_schadensmeldung(1).docx
-    │   │   │   │   ├── 41_erkundung_infrastrukturschaeden_gebaude.docx
-    │   │   │   │   ├── 42_anforderung_einsatzverpflegung.docx
-    │   │   │   │   ├── 43_einsatzabschlussmeldung.docx
-    │   │   │   │   ├── 44_technisches_betriebsbuch.docx
-    │   │   │   │   ├── 45_funkplan(1).docx
-    │   │   │   │   └── 46_gespraechsliste.docx
-    │   │   │   └── fuehrung/
-    │   │   │       ├── 01_allgemeiner_meldevordruck.doc (Fb Fu 1)(3).docx
-    │   │   │       ├── 02_einsatztagebuch.doc (Fb Fu 2).docx
-    │   │   │       ├── 03_einsatzauftrag.docx
-    │   │   │       ├── 04_ueberwachungsliste.docx
-    │   │   │       ├── 05_einsatzuebersicht.docx
-    │   │   │       └── 38._nachrichtenvordruck.docx
-    │   │   ├── vendor/
-    │   │   │   ├── FileSaver.min.js
-    │   │   │   ├── docxtemplater.js
-    │   │   │   └── pizzip.min.js
-    │   │   ├── vordrucke.css
-    │   │   ├── vordrucke.html
-    │   │   └── vordrucke.js
-    │   └── wetter/
-    │       ├── wetter.html
-    │       └── wetter.js
-    ├── hub.js
-    ├── index.html
-    ├── splash.html
-    ├── style.css
-    ├── sw.js
-    └── werkzeuge/
-        ├── betriebsstoff/
-        │   ├── betriebsstoff.css
-        │   ├── betriebsstoff.html
-        │   └── betriebsstoff.js
-        ├── ericards/
-        │   ├── data/
-        │   │   ├── adr_stoffe.json
-        │   │   └── ericards.json
-        │   ├── ericards.css
-        │   ├── ericards.html
-        │   └── ericards.js
-        ├── licht/
-        │   └── licht.html
-        └── sandsack/
-            └── sandsack.html
-```
-
-
 ## **Roadmap**
 
 ### In Arbeit
@@ -201,3 +70,173 @@ Zuwiderhandlungen stellen eine Verletzung des Urheberrechts dar und werden **ziv
 
 
 Mit ❤️ erschaffen von HannesTeuter
+
+## Dateistruktur
+
+```
+FOKUS-main
+├─ capacitor.config.json
+├─ LICENSE.md
+├─ license_core.js
+├─ logo.ico
+├─ main.js
+├─ package.json
+├─ preload.js
+├─ public-site
+│  ├─ buy.html
+│  └─ cloudflare-worker-example.js
+├─ README.md
+├─ scripts
+│  └─ generate-gemini-changelog.js
+├─ tools
+│  └─ license-manager.js
+└─ www
+   ├─ activate.html
+   ├─ app.js
+   ├─ assets
+   │  ├─ intro.mp4
+   │  └─ logo.png
+   ├─ core
+   │  ├─ base.css
+   │  ├─ BOS_Funkrufnamen.json
+   │  ├─ bos_parser.js
+   │  ├─ etb_core.js
+   │  ├─ etb_ui.js
+   │  ├─ focus_guard.js
+   │  ├─ handover_bundle.js
+   │  ├─ hazard_map_overlay.js
+   │  ├─ leaflet
+   │  │  ├─ leaflet-geoman.css
+   │  │  ├─ leaflet-geoman.min.js
+   │  │  ├─ leaflet.css
+   │  │  └─ leaflet.js
+   │  ├─ leaflet-custom.css
+   │  ├─ license_guard.js
+   │  ├─ mission_manager.js
+   │  ├─ offline_tiles.js
+   │  ├─ qrcode.min.js
+   │  ├─ sidebar.js
+   │  ├─ sync_client.js
+   │  ├─ tools_common.css
+   │  └─ tools_sync_bridge.js
+   ├─ einsatzarten
+   │  ├─ br
+   │  │  ├─ br.css
+   │  │  ├─ br.html
+   │  │  └─ br.js
+   │  ├─ einsatz
+   │  │  ├─ einsatz.css
+   │  │  ├─ einsatz.html
+   │  │  └─ einsatz.js
+   │  └─ umzug
+   │     ├─ umzug.css
+   │     ├─ umzug.html
+   │     └─ umzug.js
+   ├─ fachmodule
+   │  ├─ agt
+   │  │  ├─ agt.css
+   │  │  ├─ agt.html
+   │  │  └─ agt.js
+   │  ├─ kontakt
+   │  │  ├─ kontakt.css
+   │  │  ├─ kontakt.html
+   │  │  └─ kontakt.js
+   │  ├─ material
+   │  │  ├─ material.html
+   │  │  └─ material.js
+   │  ├─ nachschlagewerk
+   │  │  ├─ nachschlagewerk.html
+   │  │  └─ nachschlagewerk.js
+   │  ├─ stab
+   │  │  ├─ stab.html
+   │  │  └─ stab.js
+   │  ├─ vordrucke
+   │  │  ├─ templates
+   │  │  │  ├─ ebb
+   │  │  │  │  ├─ 06-B_ASH_Erfassungsbogen.docx
+   │  │  │  │  ├─ BrB_Erfassungsbogen.docx
+   │  │  │  │  ├─ BT_Erfassungsbogen.docx
+   │  │  │  │  ├─ B_Erfassungsbogen.docx
+   │  │  │  │  └─ E_Erfassungsbogen.docx
+   │  │  │  ├─ einheiten
+   │  │  │  │  ├─ 39. uebersicht_angeforderte_kraefte.docx
+   │  │  │  │  ├─ 40_schadensmeldung(1).docx
+   │  │  │  │  ├─ 41_erkundung_infrastrukturschaeden_gebaude.docx
+   │  │  │  │  ├─ 42_anforderung_einsatzverpflegung.docx
+   │  │  │  │  ├─ 43_einsatzabschlussmeldung.docx
+   │  │  │  │  ├─ 44_technisches_betriebsbuch.docx
+   │  │  │  │  ├─ 45_funkplan(1).docx
+   │  │  │  │  └─ 46_gespraechsliste.docx
+   │  │  │  └─ fuehrung
+   │  │  │     ├─ 01_allgemeiner_meldevordruck.doc (Fb Fu 1)(3).docx
+   │  │  │     ├─ 02_einsatztagebuch.doc (Fb Fu 2).docx
+   │  │  │     ├─ 03_einsatzauftrag.docx
+   │  │  │     ├─ 04_ueberwachungsliste.docx
+   │  │  │     ├─ 05_einsatzuebersicht.docx
+   │  │  │     └─ 38._nachrichtenvordruck.docx
+   │  │  ├─ vendor
+   │  │  │  ├─ docxtemplater.js
+   │  │  │  ├─ FileSaver.min.js
+   │  │  │  └─ pizzip.min.js
+   │  │  ├─ vordrucke.css
+   │  │  ├─ vordrucke.html
+   │  │  └─ vordrucke.js
+   │  └─ wetter
+   │     ├─ wetter.html
+   │     └─ wetter.js
+   ├─ hub.js
+   ├─ index.html
+   ├─ splash.html
+   ├─ style.css
+   ├─ sw.js
+   └─ werkzeuge
+      ├─ abstuertz
+      │  ├─ abstuertz.html
+      │  └─ abstuertz.js
+      ├─ betriebsstoff
+      │  ├─ betriebsstoff.css
+      │  ├─ betriebsstoff.html
+      │  └─ betriebsstoff.js
+      ├─ ericards
+      │  ├─ data
+      │  │  ├─ adr_stoffe.json
+      │  │  └─ ericards.json
+      │  ├─ ericards.css
+      │  ├─ ericards.html
+      │  └─ ericards.js
+      ├─ gefahrenzonen
+      │  ├─ gefahrenzonen.html
+      │  └─ gefahrenzonen.js
+      ├─ greifzug
+      │  ├─ greifzug.html
+      │  └─ greifzug.js
+      ├─ koordinaten
+      │  ├─ koordinaten.html
+      │  └─ koordinaten.js
+      ├─ licht
+      │  └─ licht.html
+      ├─ marsch
+      │  ├─ marsch.html
+      │  └─ marsch.js
+      ├─ opta
+      │  ├─ opta.html
+      │  └─ opta.js
+      ├─ pegel
+      │  ├─ pegel.html
+      │  └─ pegel.js
+      ├─ pumpen
+      │  ├─ pumpen.html
+      │  └─ pumpen.js
+      ├─ qrcode
+      │  ├─ qrcode.html
+      │  └─ qrcode_tool.js
+      ├─ sandsack
+      │  └─ sandsack.html
+      ├─ schicht
+      │  ├─ schicht.html
+      │  └─ schicht.js
+      └─ strom
+         ├─ strom.html
+         └─ strom.js
+
+```
