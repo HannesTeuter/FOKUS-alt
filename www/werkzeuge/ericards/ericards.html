@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THW FOKUS - Gefahrgut / ERICards</title>
+  <link rel="stylesheet" href="../../core/base.css">
+  <link rel="stylesheet" href="ericards.css">
+</head>
+<body data-module="ericards">
+
+  <header>
+    <div class="header-left">
+      <button type="button" class="btn-header" onclick="toggleGlobalSidebar()">Zentrale</button>
+      <div>
+        <h1>Gefahrgut & ERICards</h1>
+        <span style="font-size:0.72rem; color:var(--text-muted);">Emergency Response Intervention Cards (Offline)</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <a href="../../index.html?modul=vordrucke" class="btn-header" style="text-decoration:none;">Vordrucke ↗</a>
+      <a href="../../einsatzarten/einsatz/einsatz.html" class="btn-header" style="text-decoration:none;">Zum Einsatz ↗</a>
+    </div>
+  </header>
+  <aside id="global-sidebar" class="sidebar"></aside>
+
+  <main class="ericard-main">
+    <!-- SUCHE & FILTER -->
+    <div class="search-panel">
+      <div class="search-input-wrapper">
+        <input type="text" id="ericard-search" placeholder="Suche nach UN-Nummer (z.B. 1202), Stoffname (z.B. Diesel), Kemler-Zahl oder ERICard..." autofocus>
+        <button id="btn-clear-search" onclick="clearSearch()">✕</button>
+      </div>
+      <div class="quick-filters">
+        <span style="font-size:0.75rem; color:#94a3b8; align-self:center;">Schnellauswahl:</span>
+        <button class="q-btn" onclick="quickFilter('1202')">UN 1202 (Diesel)</button>
+        <button class="q-btn" onclick="quickFilter('1203')">UN 1203 (Benzin)</button>
+        <button class="q-btn" onclick="quickFilter('1017')">UN 1017 (Chlor)</button>
+        <button class="q-btn" onclick="quickFilter('1789')">UN 1789 (Salzsäure)</button>
+        <button class="q-btn" onclick="quickFilter('1965')">UN 1965 (Flüssiggas)</button>
+      </div>
+    </div>
+
+    <!-- ERGEBNIS-LAYOUT -->
+    <div class="ericard-layout">
+      <!-- LINKE LISTE -->
+      <div class="ericard-sidebar">
+        <div class="sidebar-header" id="result-count">0 Stoffe geladen</div>
+        <div id="stoff-list" class="stoff-list"></div>
+      </div>
+
+      <!-- RECHTE KARTEIKARTE -->
+      <div class="ericard-content" id="card-display">
+        <div class="empty-state">
+          <h3>Kein Gefahrstoff ausgewählt</h3>
+          <p>Gib oben eine UN-Nummer oder einen Namen ein und wähle einen Treffer aus der Liste aus.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="ericards.js"></script>
+  <script src="../../core/sidebar.js"></script>
+</body>
+</html>

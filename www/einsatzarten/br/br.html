@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THW FOKUS – Bereitstellungsraum (BR)</title>
+
+<link rel="stylesheet" href="../../core/leaflet/leaflet.css" />
+<script src="../../core/leaflet/leaflet.js"></script>
+<link rel="stylesheet" href="../../core/leaflet/leaflet-geoman.css" />
+<script src="../../core/leaflet/leaflet-geoman.min.js"></script>
+<link rel="stylesheet" href="../../core/leaflet-custom.css" />
+  <link rel="stylesheet" href="../../core/base.css">
+  <link rel="stylesheet" href="br.css">
+
+</head>
+<body data-module="br">
+
+  <header>
+    <div class="header-left">
+      <button type="button" class="btn-header" onclick="window.location.href='../../index.html'">Einsatzwahl / Setup</button>
+      <button type="button" class="btn-header" onclick="toggleGlobalSidebar()">Menü</button>
+      <div>
+        <h1>Bereitstellungsraum (BR)</h1>
+        <span id="br-mission-sub" style="font-size:0.72rem; color:#93c5fd; font-weight:700;">Meldekopf, Stellplatz-Koordination &amp; Kräfteabruf</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="staerke-pill" id="br-header-staerke">0/0/0 = 0</div>
+      <span id="br-clock" style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">--:--:--</span>
+      <button type="button" class="btn-header" onclick="toggleModuleEtbDrawer()">ETB-Leiste</button>
+      <button type="button" class="btn-header" onclick="exportBrToFbFue5()">Einsatzübersicht (Fb Fü 5)</button>
+      <button type="button" class="btn-header" style="background:#003399; color:#fff;" onclick="exportCompleteMissionHandoverPackage()">Übergabepaket</button>
+    </div>
+  </header>
+
+  <aside id="global-sidebar" class="sidebar"></aside>
+
+  <!-- 5 REITER FÜR BEREITSTELLUNGSRAUM -->
+  <nav style="display:flex; gap:6px; background:var(--bg-card, #131c2e); border-bottom:1px solid var(--border-color, #20304c); padding:6px 16px; flex-wrap:wrap;">
+    <button type="button" class="br-tab-btn active" id="nav-br-etb" onclick="switchBrMainView('etb', this)">ETB</button>
+    <button type="button" class="br-tab-btn" id="nav-br-meldekopf" onclick="switchBrMainView('meldekopf', this)">Meldekopf &amp; Kräfteerfassung</button>
+    <button type="button" class="br-tab-btn" id="nav-br-karte" onclick="switchBrMainView('karte', this)">BR-Karte &amp; Editor</button>
+    <button type="button" class="br-tab-btn" id="nav-br-abruf" onclick="switchBrMainView('abruf', this)">Kräfteabruf &amp; Übersicht</button>
+    <button type="button" class="br-tab-btn" id="nav-br-kontakt" onclick="switchBrMainView('kontakt', this)">Kommunikation &amp; Funkplan</button>
+  </nav>
+
+  <!-- 1. ETB (START-REITER) -->
+  <div id="br-view-etb" style="display:block; overflow-y:auto;">
+    <div id="embedded-etb-root"></div>
+  </div>
+
+  <!-- 2–4. BR ARBEITSBEREICH (MELDEKOPF, KARTE, ABRUF) -->
+  <div class="container" id="br-root" style="display:none;"></div>
+
+  <!-- 5. KOMMUNIKATION & FUNKPLAN -->
+  <div id="br-view-kontakt" style="display:none; height:calc(100vh - 96px);">
+    <iframe src="../../fachmodule/kontakt/kontakt.html" style="width:100%; height:100%; border:none;"></iframe>
+  </div>
+
+  <!-- Overlay-Modal -->
+  <div id="br-modal-backdrop" class="br-modal-backdrop" style="display: none;" onclick="closeBrModalOnBackdrop(event)">
+    <div class="br-modal-box" id="br-modal-content"></div>
+  </div>
+
+  <!-- Druck-Container für Laufzettel & Fb Fü 5 -->
+  <div id="br-print-sheet" class="br-print-only"></div>
+
+  <script src="../../core/bos_parser.js"></script>
+  <script src="../../core/etb_core.js"></script>
+  <script src="../../core/mission_manager.js"></script>
+  <script src="../../core/etb_ui.js"></script>
+  <script src="../../core/handover_bundle.js"></script>
+  <script src="../../core/offline_tiles.js"></script>
+  <script src="../../core/hazard_map_overlay.js"></script>
+  <script src="br.js"></script>
+  <script src="../../core/sidebar.js"></script>
+  <script src="../../core/sync_client.js"></script>
+  <script src="../../core/tools_sync_bridge.js"></script>
+  <script src="../../core/focus_guard.js"></script>
+  <script src="../../core/license_guard.js"></script>
+</body>
+</html>

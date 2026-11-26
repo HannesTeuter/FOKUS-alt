@@ -1,0 +1,99 @@
+.filter-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+}
+
+.filter-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  color: var(--text-main);
+}
+
+.filter-btn.active {
+  background: var(--thw-blue);
+  color: white;
+  border-color: var(--thw-blue-light);
+}
+
+.template-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-left: 4px solid var(--thw-blue);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.template-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--thw-blue-light);
+}
+
+.template-code {
+  font-family: monospace;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--thw-blue-light);
+  margin-bottom: 4px;
+}
+
+.template-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+
+.template-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin-bottom: 12px;
+}
+
+/* DIN A4 Druckformat */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #print-sheet, #print-sheet * {
+    visibility: visible;
+  }
+  #print-sheet {
+    display: block !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    color: #000;
+    background: #fff;
+    font-family: Arial, sans-serif;
+  }
+  .print-header {
+    border-bottom: 2px solid #003399;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .print-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .print-row {
+    border-bottom: 1px solid #ccc;
+    padding: 6px 0;
+  }
+}

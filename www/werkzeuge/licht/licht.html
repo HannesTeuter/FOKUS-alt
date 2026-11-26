@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THW FOKUS - Beleuchtungsplaner</title>
+  <link rel="stylesheet" href="../../core/base.css">
+  <style>
+    .calc-box {
+      max-width: 650px;
+      margin: 20px auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 24px;
+    }
+    .res-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body data-module="licht">
+  <header>
+    <div class="header-left">
+        <button type="button" class="btn-header" onclick="toggleGlobalSidebar()">Zentrale</button>
+      <div>
+        <h1>Beleuchtungsplaner</h1>
+        <span style="font-size:0.72rem; color:var(--text-muted);">Flächenausleuchtung und Stromerzeugung</span>
+      </div>
+    </div>
+  </header>
+  <aside id="global-sidebar" class="sidebar collapsed"></aside>
+
+  <div class="container">
+    <div class="calc-box">
+      <div class="form-group">
+        <label>Einsatzfläche Länge (in Metern)</label>
+        <input type="number" id="light-length" value="40" min="1" oninput="calculateLighting()">
+      </div>
+      <div class="form-group">
+        <label>Einsatzfläche Breite (in Metern)</label>
+        <input type="number" id="light-width" value="25" min="1" oninput="calculateLighting()">
+      </div>
+      <div class="form-group">
+        <label>Geforderte Beleuchtungsstärke</label>
+        <select id="light-lux" onchange="calculateLighting()">
+          <option value="20">Orientierung / Großraum (ca. 20 Lux)</option>
+          <option value="50" selected>Standard-Arbeitsstelle (ca. 50 Lux)</option>
+          <option value="100">Präzisionsarbeit / Rettung (ca. 100 Lux)</option>
+        </select>
+      </div>
+
+      <div class="res-grid">
+        <div class="kpi-box" style="border-top: 3px solid var(--thw-blue-light);">
+          <div class="val" id="res-power">0</div>
+          <div class="lbl">Mindestleistung LED (Watt)</div>
+        </div>
+        <div class="kpi-box" style="border-top: 3px solid #10b981;">
+          <div class="val" id="res-agg">0</div>
+          <div class="lbl">Empf. Aggregatgröße (kVA)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function calculateLighting() {
+      const l = parseFloat(document.getElementById('light-length').value) || 0;
+      const w = parseFloat(document.getElementById('light-width').value) || 0;
+      const lux = parseFloat(document.getElementById('light-lux').value) || 50;
+      const area = l * w;
+
+      // Richtwert: ca. 0.8 bis 1.2 Watt LED pro m² bei 50 Lux
+      const requiredLedWatts = Math.ceil(area * (lux / 50));
+      // Aggregat-Auslegung mit Scheinleistung + 30% Puffer
+      const recommendedKva = ((requiredLedWatts * 1.3) / 800).toFixed(1);
+
+      document.getElementById('res-power').innerText = `${requiredLedWatts} W`;
+      document.getElementById('res-agg').innerText = `${Math.max(2.0, recommendedKva)} kVA`;
+    }
+    calculateLighting();
+  </script>
+  <script src="../../core/sidebar.js"></script>
+</body>
+</html>

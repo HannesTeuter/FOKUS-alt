@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THW FOKUS – Einsatzführung</title>
+  
+<link rel="stylesheet" href="../../core/leaflet/leaflet.css" />
+<script src="../../core/leaflet/leaflet.js"></script>
+<link rel="stylesheet" href="../../core/leaflet/leaflet-geoman.css" />
+<script src="../../core/leaflet/leaflet-geoman.min.js"></script>
+<link rel="stylesheet" href="../../core/leaflet-custom.css" />
+
+  <link rel="stylesheet" href="../../core/base.css">
+  <link rel="stylesheet" href="einsatz.css">
+  <script src="../../fachmodule/vordrucke/vendor/docxtemplater.js"></script>
+  <script src="../../fachmodule/vordrucke/vendor/pizzip.min.js"></script>
+  <script src="../../fachmodule/vordrucke/vendor/FileSaver.min.js"></script>
+</head>
+<body data-module="einsatz">
+
+  <header>
+    <div class="header-left">
+      <button type="button" class="btn-header" onclick="window.location.href='../../index.html'">Einsatzwahl / Setup</button>
+      <button type="button" class="btn-header" onclick="toggleGlobalSidebar()">Menü</button>
+      <div>
+        <h1>THW FOKUS – Einsatzführung</h1>
+        <span id="stichwort-display" style="font-size:0.75rem; color:#93c5fd; font-weight:700;">Einsatz: Keine Lage erfasst</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="staerke-pill" id="header-staerke">0/0/0 = 0</div>
+      <span id="clock-display" style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">--:--:--</span>
+      <button type="button" class="btn-header" onclick="toggleModuleEtbDrawer()">ETB-Leiste</button>
+      <button type="button" class="btn-header" id="btn-theme-toggle" onclick="cycleTheme()">Ansicht: Nacht</button>
+    </div>
+  </header>
+  <aside id="global-sidebar" class="sidebar"></aside>
+
+  <!-- 8 REITER FÜR REALEINSATZ -->
+  <nav>
+    <button class="active" id="nav-btn-etb" onclick="switchView('view-etb', this)">ETB</button>
+    <button id="nav-btn-map" onclick="switchView('view-map', this)">Lagekarte</button>
+    <button id="nav-btn-schaden" onclick="switchView('view-schaden', this)">Schadenskonten</button>
+    <button id="nav-btn-kraefte" onclick="switchView('view-kraefte', this)">Kräfte &amp; FMS-Status</button>
+    <button id="nav-btn-kontakt" onclick="switchView('view-kontakt', this)">Kommunikation &amp; Funkplan</button>
+    <button id="nav-btn-asue" onclick="switchView('view-asue', this)">ASÜ</button>
+    <button id="nav-btn-export" onclick="switchView('view-export', this)">Lagebericht</button>
+    <button id="nav-btn-vordrucke" onclick="switchView('view-vordrucke', this)">Vordrucke</button>
+  </nav>
+
+  <main>
+    <!-- 1. ETB (START-REITER) -->
+    <div id="view-etb" class="view active" style="overflow-y: auto;">
+      <div id="embedded-etb-root"></div>
+    </div>
+
+    <!-- 2. LAGEKARTE -->
+    <div id="view-map" class="view">
+      <div id="map"></div>
+    </div>
+
+    <!-- 3. SCHADENSKONTEN -->
+    <div id="view-schaden" class="view">
+      <div class="container">
+        <div class="action-toolbar">
+          <button class="btn-action" style="background:var(--thw-blue); color:white; font-weight:700;" onclick="openNewSchadenModal()">Schadensstelle anlegen</button>
+        </div>
+        <div id="schaden-cards-container" class="cards-grid"></div>
+      </div>
+    </div>
+
+    <!-- 4. KRÄFTE & FAHRZEUGVERWALTUNG -->
+    <div id="view-kraefte" class="view">
+      <div class="container">
+        <div class="action-toolbar" style="justify-content: space-between; align-items: center;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-action" id="subtab-btn-units" style="background:var(--thw-blue); color:white; font-weight:700;" onclick="switchKraefteSubTab('units')">Einheiten &amp; Fahrzeuge</button>
+            <button class="btn-action" id="subtab-btn-helfer" onclick="switchKraefteSubTab('helfer')">Einsatzkräfte / Helfer (<span id="helfer-tab-count">0</span>)</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-action" style="background:#10b981; color:white; font-weight:700;" onclick="openNewUnitModal()">+ Einheit / Fahrzeug</button>
+            <button class="btn-action" style="background:#0284c7; color:white; font-weight:700;" onclick="openNewEinsatzHelferModal()">+ Helfer erfassen</button>
+            <button class="btn-action" onclick="syncFromBrAndUmzugIntoEinsatz()" title="Daten aus BR &amp; Umzug abgleichen">Aus BR / Umzug abgleichen</button>
+          </div>
+        </div>
+
+        <!-- SUBVIEW 1: EINHEITEN & FAHRZEUGE -->
+        <div id="kraefte-subview-units">
+          <div style="display:grid; grid-template-columns:repeat(9, 1fr); gap:6px; margin-bottom:14px;">
+            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:6px; padding:8px; text-align:center;"><div style="font-size:10px; color:var(--text-muted); font-weight:700;">STATUS 1</div><div id="kpi-s1" style="font-size:18px; font-weight:800;">0</div></div>
+            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:6px; padding:8px; text-align:center;"><div style="font-size:10px; color:var(--text-muted); font-weight:700;">STATUS 2</div><div id="kpi-s2" style="font-size:18px; font-weight:800;">0</div></div>
+            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:6px; padding:8px; text-align:center;"><div style="font-size:10px; color:var(--text-muted); font-weight:700;">STATUS 3</div><div id="kpi-s3" style="font-size:18px; font-weight:800;">0</div></div>
+            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:6px; padding:8px; text-align:center;"><div style="font-size:10px; color:var(--text-muted); font-weight:700;">STATUS 4</div><div id="kpi-s4" style="font-size:18px; font-weight:800;">0</div></div>
+            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:6px; padding:8px; text-align:center;"><div style="font-size:10px; color:var(--text-muted); font-weight:700;">STATUS 5</div><div id="kpi-s5" style="font-size:18px; font-weight:800;">0</div></div>
+            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:6px; padding:8px; text-align:center;"><div style="font-size:10px; color:var(--text-muted); font-weight:700;">STATUS 6</div><div id="kpi-s6" style="font-size:18px; font-weight:800;">0</div></div>
+            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:6px; padding:8px; text-align:center;"><div style="font-size:10px; color:var(--text-muted); font-weight:700;">STATUS 7</div><div id="kpi-s7" style="font-size:18px; font-weight:800;">0</div></div>
+            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:6px; padding:8px; text-align:center;"><div style="font-size:10px; color:var(--text-muted); font-weight:700;">STATUS 8</div><div id="kpi-s8" style="font-size:18px; font-weight:800;">0</div></div>
+            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:6px; padding:8px; text-align:center;"><div style="font-size:10px; color:var(--text-muted); font-weight:700;">STATUS 9</div><div id="kpi-s9" style="font-size:18px; font-weight:800;">0</div></div>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+            <input type="text" id="units-search-inp" placeholder="Funkrufname, Fahrzeug, Kennzeichen, Kraftfahrer oder Auftrag suchen..." oninput="renderUnits()" style="flex:1; min-width:240px; padding:7px 10px; border-radius:5px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main);">
+            <select id="units-status-filter" onchange="renderUnits()" style="padding:7px 10px; border-radius:5px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main);">
+              <option value="ALL">Alle FMS-Status</option>
+              <option value="ACTIVE">Nur im Einsatz / Anfahrt (Status 3/4/7/8)</option>
+              <option value="READY">Einsatzbereit (Status 1/2)</option>
+              <option value="6">Nicht einsatzbereit (Status 6)</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Funkrufname</th>
+                  <th>Einheit / Fahrzeug &amp; Kz.</th>
+                  <th>FMS</th>
+                  <th>Stärke</th>
+                  <th>Kraftfahrer / Führung</th>
+                  <th>Tank / Kraftstoff</th>
+                  <th>Schadenskonto / Auftrag</th>
+                  <th style="text-align:right;">Aktion</th>
+                </tr>
+              </thead>
+              <tbody id="units-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SUBVIEW 2: EINSATZKRÄFTE / HELFER -->
+        <div id="kraefte-subview-helfer" style="display:none;">
+          <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-bottom:12px;">
+            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:6px; padding:8px 12px;"><div style="font-size:10px; color:var(--text-muted); font-weight:700;">GESAMTSTÄRKE (PERSONEN)</div><div id="hlf-kpi-total" style="font-size:18px; font-weight:800; color:#60a5fa;">0/0/0 = 0</div></div>
+            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:6px; padding:8px 12px;"><div style="font-size:10px; color:var(--text-muted); font-weight:700;">IM EINSATZ</div><div id="hlf-kpi-active" style="font-size:18px; font-weight:800; color:#10b981;">0</div></div>
+            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:6px; padding:8px 12px;"><div style="font-size:10px; color:var(--text-muted); font-weight:700;">AGT-TAUGLICH</div><div id="hlf-kpi-agt" style="font-size:18px; font-weight:800; color:#fbbf24;">0</div></div>
+            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:6px; padding:8px 12px;"><div style="font-size:10px; color:var(--text-muted); font-weight:700;">RUHEZEIT / RESERVE</div><div id="hlf-kpi-rest" style="font-size:18px; font-weight:800; color:#94a3b8;">0</div></div>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+            <input type="text" id="helfer-search-inp" placeholder="Name, Einheit, Funktion, Qualifikation oder Telefon suchen..." oninput="renderEinsatzHelfer()" style="flex:1; min-width:240px; padding:7px 10px; border-radius:5px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main);">
+            <select id="helfer-qual-filter" onchange="renderEinsatzHelfer()" style="padding:7px 10px; border-radius:5px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main);">
+              <option value="ALL">Alle Qualifikationen</option>
+              <option value="ZF">Führer (ZF)</option>
+              <option value="UF">Unterführer (UF)</option>
+              <option value="HE">Helfer (HE)</option>
+              <option value="AGT">Nur AGT</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name, Vorname</th>
+                  <th>Dienststellung</th>
+                  <th>Funktion / Zusatz</th>
+                  <th>Zugeordnete Einheit</th>
+                  <th>Status</th>
+                  <th>Telefon</th>
+                  <th style="text-align:right;">Aktion</th>
+                </tr>
+              </thead>
+              <tbody id="einsatz-helfer-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. KOMMUNIKATION & FUNKPLAN -->
+    <div id="view-kontakt" class="view">
+      <iframe src="../../fachmodule/kontakt/kontakt.html" style="width:100%; height:100%; border:none;"></iframe>
+    </div>
+
+    <!-- 6. ATEMSCHUTZÜBERWACHUNG (ASÜ) -->
+    <div id="view-asue" class="view">
+      <iframe src="../../fachmodule/agt/agt.html" style="width:100%; height:100%; border:none;"></iframe>
+    </div>
+
+    <!-- 7. LAGEBERICHT -->
+    <div id="view-export" class="view">
+      <div class="container">
+        <div class="action-toolbar">
+          <button class="btn-action" style="background:var(--thw-blue); color:white;" onclick="generateEinsatzReport('lagemeldung')">Lagemeldung</button>
+          <button class="btn-action" style="background:var(--thw-blue); color:white;" onclick="generateEinsatzReport('gesamtlage')">Gesamtlagebericht</button>
+          <button class="btn-action" style="background:var(--thw-blue); color:white;" onclick="generateEinsatzReport('kraefte')">Kräfteübersicht</button>
+          <button class="btn-action" onclick="copyExportText()">Kopieren</button>
+          <button class="btn-action" style="background:#10b981; color:white;" onclick="printEinsatzReport()">Drucken / PDF</button>
+          <button class="btn-action" style="background:#003399; color:white; font-weight:700;" onclick="exportCompleteMissionHandoverPackage()">Komplettes Übergabepaket (ETB, Funk, ASÜ, Lage)</button>
+        </div>
+        <textarea id="einsatz-export-output" rows="22" style="width:100%; padding:12px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-family:monospace;"></textarea>
+      </div>
+    </div>
+
+    <!-- 8. VORDRUCKE -->
+    <div id="view-vordrucke" class="view">
+      <iframe src="../../fachmodule/vordrucke/vordrucke.html" style="width:100%; height:100%; border:none;"></iframe>
+    </div>
+  </main>
+
+  <!-- MODAL SCHADENSKONTO -->
+  <div id="modal-schaden" class="modal-backdrop" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal">
+      <div class="modal-h" id="schaden-modal-title">Schadensstelle</div>
+      <input type="hidden" id="edit-schaden-id">
+      <div style="display:grid; grid-template-columns:100px 1fr; gap:8px;">
+        <div class="form-group"><label>SK-Nr.</label><input type="text" id="edit-schaden-nr"></div>
+        <div class="form-group"><label>Örtlichkeit / Adresse</label><input type="text" id="edit-schaden-ort"></div>
+      </div>
+      <div class="form-group"><label>Schadenslage</label><input type="text" id="edit-schaden-lage"></div>
+      <div class="form-group"><label>Auftrag</label><input type="text" id="edit-schaden-auftrag"></div>
+      <div class="form-group"><label>Zugeordnete Kräfte</label><div id="unit-selection-container" style="display:flex; flex-wrap:wrap; gap:6px;"></div></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:8px; align-items:end;">
+        <div class="form-group"><label>Lat</label><input type="text" id="edit-schaden-lat"></div>
+        <div class="form-group"><label>Lng</label><input type="text" id="edit-schaden-lng"></div>
+        <div class="form-group"><label style="display:flex; align-items:center; gap:5px;"><input type="checkbox" id="edit-schaden-locked"> Pin fixieren</label></div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button class="btn-action" style="flex:1;" onclick="document.getElementById('modal-schaden').style.display='none'">Abbrechen</button>
+        <button class="btn-action btn-danger" id="btn-delete-schaden" style="display:none;" onclick="deleteCurrentSchaden()">Löschen</button>
+        <button class="btn-action" style="flex:1; background:var(--thw-blue); color:white;" onclick="saveSchadenData()">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EINHEIT & FAHRZEUG -->
+  <div id="modal-unit" class="modal-backdrop" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal">
+      <div class="modal-h" id="unit-modal-title">Einheit / Fahrzeug disponieren</div>
+      <input type="hidden" id="edit-unit-id">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group"><label>Funkrufname *</label><input type="text" id="edit-unit-funk" placeholder="Heros ..."></div>
+        <div class="form-group"><label>Einheit / Fahrzeugtyp *</label><input type="text" id="edit-unit-typ" placeholder="z. B. 1. B / GKW 1"></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group"><label>Kfz-Kennzeichen</label><input type="text" id="edit-unit-fzg" placeholder="z. B. THW-81234"></div>
+        <div class="form-group"><label>Kraftfahrer (KF)</label><input type="text" id="edit-unit-fahrer" placeholder="Name Kraftfahrer"></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group"><label>Einheitsführer</label><input type="text" id="edit-unit-leader" placeholder="Name GrFü / TrFü"></div>
+        <div class="form-group"><label>Telefon / Erreichbarkeit</label><input type="text" id="edit-unit-phone" placeholder="Mobilnummer"></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:6px; align-items:end; margin-bottom:10px;">
+        <div class="form-group" style="margin:0;"><label>ZF</label><input type="number" id="edit-unit-st-zf" value="0" oninput="updateUnitStaerkeSum()"></div>
+        <div class="form-group" style="margin:0;"><label>UF</label><input type="number" id="edit-unit-st-uf" value="1" oninput="updateUnitStaerkeSum()"></div>
+        <div class="form-group" style="margin:0;"><label>HE</label><input type="number" id="edit-unit-st-he" value="8" oninput="updateUnitStaerkeSum()"></div>
+        <div style="padding:8px; text-align:center; font-weight:800; background:var(--bg-main); border-radius:4px;">= <span id="edit-unit-st-sum">9</span></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1.2fr 1fr 0.8fr; gap:8px;">
+        <div class="form-group">
+          <label>BOS Status</label>
+          <select id="edit-unit-status">
+            <option value="1">Status 1 (Einsatzbereit Funk)</option>
+            <option value="2">Status 2 (Einsatzbereit Wache)</option>
+            <option value="3" selected>Status 3 (Anfahrt)</option>
+            <option value="4">Status 4 (Am Einsatzort)</option>
+            <option value="5">Status 5 (Sprechwunsch)</option>
+            <option value="6">Status 6 (Nicht einsatzbereit)</option>
+            <option value="7">Status 7 (Aufgenommen)</option>
+            <option value="8">Status 8 (Am Zielort)</option>
+            <option value="9">Status 9 (Sonderstatus)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Kraftstoff</label>
+          <select id="edit-unit-fuel">
+            <option value="Diesel">Diesel</option>
+            <option value="Benzin">Benzin</option>
+            <option value="Elektro">Elektro</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Tank (%)</label><input type="number" min="0" max="100" id="edit-unit-tank" value="100"></div>
+      </div>
+      <div class="form-group"><label>Zugeordnetes Schadenskonto / Auftrag</label><input type="text" id="edit-unit-auftrag" placeholder="z. B. SK 1"></div>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button class="btn-action" style="flex:1; padding:10px;" onclick="document.getElementById('modal-unit').style.display='none'">Abbrechen</button>
+        <button class="btn-action btn-danger" id="btn-delete-unit" style="display:none; padding:10px;" onclick="deleteCurrentUnit()">Löschen</button>
+        <button class="btn-action" style="flex:1; padding:10px; background:var(--thw-blue); color:white;" onclick="saveUnitData()">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EINSATZ-HELFER -->
+  <div id="modal-einsatz-helfer" class="modal-backdrop" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal">
+      <div class="modal-h" id="eh-modal-title">Einsatzkraft / Helfer erfassen</div>
+      <input type="hidden" id="edit-eh-id">
+      <div class="form-group"><label>Name, Vorname *</label><input type="text" id="edit-eh-name" placeholder="Mustermann, Max"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group">
+          <label>Dienststellung (Stärke)</label>
+          <select id="edit-eh-qual">
+            <option value="HE">Helfer (HE)</option>
+            <option value="UF">Unterführer (UF)</option>
+            <option value="ZF">Führer (ZF)</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Funktion / Zusatzqualifikation</label><input type="text" id="edit-eh-role" placeholder="z. B. AGT, KF CE, Sanitäter"></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group"><label>Zugeordnete Einheit / Fahrzeug</label><input type="text" id="edit-eh-unit" placeholder="z. B. Heros 22/51"></div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="edit-eh-status">
+            <option value="im_einsatz">Im Einsatz</option>
+            <option value="bereit">Einsatzbereit / Reserve</option>
+            <option value="ruhe">Ruhezeit</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Telefon / Mobil</label><input type="text" id="edit-eh-phone" placeholder="Mobilnummer"></div>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button class="btn-action" style="flex:1; padding:10px;" onclick="document.getElementById('modal-einsatz-helfer').style.display='none'">Abbrechen</button>
+        <button class="btn-action btn-danger" id="btn-delete-eh" style="display:none; padding:10px;" onclick="deleteCurrentEinsatzHelfer()">Löschen</button>
+        <button class="btn-action" style="flex:1; padding:10px; background:var(--thw-blue); color:white;" onclick="saveEinsatzHelferData()">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRUCK-OVERLAY -->
+  <div id="print-overlay">
+    <div class="print-bar">
+      <button class="btn-action" style="background:#475569; color:white; padding:8px 14px; font-weight:700;" onclick="closePrintReport()">Zurück</button>
+      <button class="btn-action" style="background:var(--thw-blue); color:white; padding:8px 14px; font-weight:700;" onclick="window.print()">Drucken</button>
+    </div>
+    <div id="print-content"></div>
+  </div>
+
+  <script src="../../core/etb_core.js"></script>
+  <script src="../../core/mission_manager.js"></script>
+  <script src="../../core/etb_ui.js"></script>
+  <script src="../../core/handover_bundle.js"></script>
+  <script src="../../core/offline_tiles.js"></script>
+  <script src="../../core/hazard_map_overlay.js"></script>
+  <script src="einsatz.js"></script>
+  <script src="../../core/sidebar.js"></script>
+  <script src="../../core/sync_client.js"></script>
+  <script src="../../core/tools_sync_bridge.js"></script>
+  <script src="../../core/focus_guard.js"></script>
+  <script src="../../core/license_guard.js"></script>
+</body>
+</html>

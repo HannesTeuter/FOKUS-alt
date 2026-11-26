@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THW FOKUS – Kommunikation &amp; Kontaktverzeichnis</title>
+  <link rel="stylesheet" href="../../core/base.css">
+  <link rel="stylesheet" href="kontakt.css">
+</head>
+<body data-module="kontakt">
+
+  <header>
+    <div class="header-left">
+      <button type="button" class="btn-header" onclick="toggleGlobalSidebar()">Zentrale</button>
+      <div>
+        <h1>Kommunikation &amp; Kontaktverzeichnis</h1>
+        <span style="font-size:0.72rem; color:var(--text-muted);">Einsatz- &amp; Stammkontakte, Kommunikationsskizze &amp; Funkplan (Fb Fü 45)</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <button type="button" class="btn-header" onclick="exportFbFue45Docx()">Word-Funkplan (Fb Fü 45)</button>
+      <button type="button" class="btn-header" onclick="printFbFue45Sheet()">PDF / Drucken (Fb Fü 45)</button>
+    </div>
+  </header>
+
+  <aside id="global-sidebar" class="sidebar"></aside>
+
+  <div class="container" id="kontakt-root"></div>
+
+  <!-- Overlay-Modal für Kontakt- & Funkkanal-Bearbeitung -->
+  <div id="kontakt-modal-backdrop" class="k-modal-backdrop" style="display: none;" onclick="closeKontaktModalOnBackdrop(event)">
+    <div class="k-modal-box" id="kontakt-modal-content"></div>
+  </div>
+
+  <!-- Druck-Container für Fb Fü 45 Funkplan -->
+  <div id="kontakt-print-sheet" class="k-print-only"></div>
+
+  <script src="../../core/sync_client.js"></script>
+  <script src="../vordrucke/vendor/pizzip.min.js"></script>
+  <script src="../vordrucke/vendor/docxtemplater.js"></script>
+  <script src="../vordrucke/vendor/FileSaver.min.js"></script>
+  <script src="../../core/sidebar.js"></script>
+  <script src="kontakt.js"></script>
+  <script src="../../core/focus_guard.js"></script>
+  <script src="../../core/license_guard.js"></script>
+</body>
+</html>

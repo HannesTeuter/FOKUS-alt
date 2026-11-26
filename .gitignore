@@ -1,0 +1,15 @@
+# Dependencies & Builds
+node_modules/
+dist/
+out/
+*.exe
+*.zip
+package-lock.json
+build-fokus.bat
+
+# Geheime Lizenzschlüssel & ausgestellte Dateien (NIEMALS auf GitHub pushen!)
+*.pem
+*.lic
+tools/keys/
+tools/out/
+admin-portal/

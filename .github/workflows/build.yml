@@ -1,0 +1,130 @@
+name: Build and Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versionsnummer (z. B. v6.0.2)'
+        required: true
+        default: 'v'
+
+permissions:
+  contents: write
+  
+
+jobs:
+  # 0. CHANGELOG GENERIERUNG MIT GEMINI
+  prepare-changelog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code mit Historie
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Generiere Changelog mit Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TARGET_VERSION: ${{ inputs.version }}
+        run: node scripts/generate-gemini-changelog.js
+
+      - name: Changelog-Artefakte sichern
+        uses: actions/upload-artifact@v4
+        with:
+          name: changelog-assets
+          path: |
+            www/changelog.json
+            RELEASE_NOTES.md
+
+  # 1. WINDOWS BUILD (NSIS EXE + AUTO-UPDATER)
+  build-windows:
+    needs: prepare-changelog
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Changelog herunterladen
+        uses: actions/download-artifact@v4
+        with:
+          name: changelog-assets
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Dependencies
+        run: npm ci || npm install
+
+      - name: Build Windows Executable
+        run: npx electron-builder --win --publish never
+        env:
+          ELECTRON_BUILDER_BINARIES_MIRROR: https://github.com/electron-userland/electron-builder-binaries/releases/download/
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Stash Windows Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-assets
+          path: |
+            dist/*.exe
+            dist/latest.yml
+            dist/*.blockmap
+
+  # 2. RELEASE OHNE APK & OHNE QUELLCODE
+  release:
+    runs-on: ubuntu-latest
+    needs: [build-windows, prepare-changelog]
+    if: needs.build-windows.result == 'success' && needs.prepare-changelog.result == 'success'
+    steps:
+      - name: Download Windows Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-assets
+          path: release-files
+
+      - name: Download Changelog Notes
+        uses: actions/download-artifact@v4
+        with:
+          name: changelog-assets
+          path: changelog-notes
+
+      # Release ins private Repository (nur EXE, latest.yml, blockmap)
+      - name: Publish to Private Repository
+        uses: softprops/action-gh-release@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          tag_name: ${{ inputs.version }}
+          name: Release ${{ inputs.version }}
+          body_path: changelog-notes/RELEASE_NOTES.md
+          files: |
+            release-files/*.exe
+            release-files/latest.yml
+            release-files/*.blockmap
+          draft: false
+          prerelease: false
+          make_latest: "true"
+
+      # Release ins öffentliche Repository
+      - name: Publish to Public Releases Repository
+        uses: softprops/action-gh-release@v2
+        with:
+          repository: HannesTeuter/FOKUS-Releases
+          token: ${{ secrets.RELEASE_TOKEN }}
+          tag_name: ${{ inputs.version }}
+          target_commitish: main
+          name: FOKUS Release ${{ inputs.version }}
+          body_path: changelog-notes/RELEASE_NOTES.md
+          files: |
+            release-files/*.exe
+            release-files/latest.yml
+            release-files/*.blockmap
+          draft: false
+          prerelease: false
+          make_latest: "true"

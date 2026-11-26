@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THW FOKUS – Greifzug- & Anschlagmittel-Rechner</title>
+  <link rel="stylesheet" href="../../core/base.css">
+  <link rel="stylesheet" href="../../core/tools_common.css">
+</head>
+<body data-module="greifzug">
+  <header>
+    <div class="header-left">
+      <button type="button" class="btn-header" onclick="window.location.href='../../index.html'">Zentrale</button>
+      <button type="button" class="btn-header" onclick="toggleGlobalSidebar()">Menü</button>
+      <div>
+        <h1>Greifzug- & Anschlagmittel-Rechner</h1>
+        <span style="font-size:0.72rem; color:var(--text-muted);">Zugkraftberechnung (MZ 16 / MZ 32), Flaschenzug-Umlenkrollen & Anschlagwinkel (DGUV / THW)</span>
+      </div>
+    </div>
+    <div class="header-right">
+      
+      <button type="button" class="btn-header" onclick="window.print()">Drucken / PDF</button>
+    </div>
+  </header>
+  <aside id="global-sidebar" class="sidebar"></aside>
+  <main class="tool-wrap" id="greifzug-root"></main>
+
+  <script src="../../core/etb_core.js"></script>
+  <script src="../../core/mission_manager.js"></script>
+  <script src="../../core/sidebar.js"></script>
+  
+  <script src="greifzug.js"></script>
+  <script src="../../core/sync_client.js"></script>
+  <script src="../../core/tools_sync_bridge.js"></script>
+  <script src="../../core/focus_guard.js"></script>
+  <script src="../../core/license_guard.js"></script>
+</body>
+</html>

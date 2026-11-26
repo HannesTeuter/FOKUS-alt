@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THW FOKUS – Einsatz- &amp; Führungszentrale</title>
+  <link rel="stylesheet" href="core/base.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .hub-wrap {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 20px 24px 48px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .hub-tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--bg-card, #131c2e);
+      border: 1px solid var(--border-color, #20304c);
+      border-radius: 8px;
+      padding: 6px;
+      flex-wrap: wrap;
+    }
+    .hub-tab-btn {
+      padding: 9px 16px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted, #8fa0bc);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .hub-tab-btn.active {
+      background: var(--thw-blue, #003399);
+      color: #ffffff;
+    }
+    .hub-panel {
+      background: var(--bg-card, #131c2e);
+      border: 1px solid var(--border-color, #20304c);
+      border-radius: 8px;
+      padding: 18px;
+    }
+    .hub-lbl {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted, #8fa0bc);
+      margin-bottom: 4px;
+    }
+    .hub-inp {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color, #2a3b5c);
+      background: var(--bg-main, #0b111e);
+      color: var(--text-main, #f8fafc);
+      font-size: 13px;
+      box-sizing: border-box;
+    }
+    .hub-inp:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+    .hub-btn {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .hub-btn:hover { filter: brightness(1.12); }
+    .hub-btn-primary { background: #003399; color: #fff; }
+    .hub-btn-success { background: #10b981; color: #fff; }
+    .hub-btn-warn    { background: #f59e0b; color: #0f172a; }
+    .hub-btn-danger  { background: #dc2626; color: #fff; }
+    .hub-btn-ghost   { background: rgba(255,255,255,0.08); color: var(--text-main, #e2e8f0); border-color: var(--border-color, #334155); }
+    .mission-card {
+      background: var(--bg-main, #0b111e);
+      border: 1px solid var(--border-color, #2a3b5c);
+      border-left: 4px solid #3b82f6;
+      border-radius: 7px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .mission-card.is-active {
+      border-left-color: #10b981;
+      background: rgba(16, 185, 129, 0.06);
+    }
+    .art-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border: 1px solid #3b82f6;
+    }
+  </style>
+</head>
+<body data-module="dashboard">
+
+  <header class="top-bar">
+    <div class="top-bar-left">
+      <button class="sidebar-toggle-btn" onclick="toggleGlobalSidebar()" title="Menü ein-/ausblenden">Menü</button>
+      <span class="brand-badge">THW FOKUS</span>
+      <div class="active-mission-tag">
+        <span class="status-dot"></span>
+        <span id="current-mission-name">Einsatz- &amp; Führungszentrale</span>
+      </div>
+    </div>
+
+    <div class="top-bar-center">
+      <button class="cmd-search-btn" style="min-width: 245px; white-space: nowrap;" onclick="toggleCommandPalette()">
+        <span>Modul oder Funktion suchen...</span>
+        <span class="kbd-shortcut">Strg + K</span>
+      </button>
+    </div>
+
+    <div class="top-bar-right">
+      <button class="btn-header" id="btn-theme-toggle" onclick="cycleHubTheme()">Ansicht: Nacht</button>
+      <button class="btn-header" onclick="window.electronAPI ? window.electronAPI.quitApp() : window.close()">Beenden</button>
+    </div>
+  </header>
+
+  <div class="app-container">
+    <aside id="global-sidebar" class="sidebar collapsed"></aside>
+    <main class="main-content" style="overflow-y: auto;">
+      <div class="hub-wrap" id="hub-root"></div>
+    </main>
+  </div>
+
+  <!-- COMMAND PALETTE (Strg + K) -->
+  <div class="cmd-palette-backdrop" id="cmd-backdrop" style="display: none;" onclick="closeCmdPalette(event)">
+    <div class="cmd-palette-box">
+      <input type="text" class="cmd-input" id="cmd-input" placeholder="Suchbegriff eingeben..." oninput="filterCommands()">
+      <ul class="cmd-results" id="cmd-results"></ul>
+    </div>
+  </div>
+
+  <input type="file" id="global-import-input" style="display:none;" accept=".json" onchange="importCompleteSystemData(event)">
+
+  <script src="fachmodule/vordrucke/vendor/pizzip.min.js"></script>
+  <script src="fachmodule/vordrucke/vendor/docxtemplater.js"></script>
+  <script src="fachmodule/vordrucke/vendor/FileSaver.min.js"></script>
+
+  <script src="core/qrcode.min.js"></script>
+  <script src="core/sidebar.js"></script>
+  <script src="core/etb_core.js"></script>
+  <script src="core/mission_manager.js"></script>
+  <script src="core/handover_bundle.js"></script>
+  <script src="core/sync_client.js"></script>
+  <script src="core/tools_sync_bridge.js"></script>
+  <script src="app.js"></script>
+  <script src="hub.js"></script>
+  <script src="core/focus_guard.js"></script>
+  <script src="core/license_guard.js"></script>
+</body>
+</html>

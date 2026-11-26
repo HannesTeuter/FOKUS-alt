@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THW FOKUS – Umzug &amp; Streckendienst</title>
+
+  <link rel="stylesheet" href="../../core/leaflet/leaflet.css" />
+  <script src="../../core/leaflet/leaflet.js"></script>
+  <link rel="stylesheet" href="../../core/leaflet/leaflet-geoman.css" />
+  <script src="../../core/leaflet/leaflet-geoman.min.js"></script>
+  <link rel="stylesheet" href="../../core/leaflet-custom.css" />
+  
+  <link rel="stylesheet" href="../../core/base.css">
+  <link rel="stylesheet" href="umzug.css">
+</head>
+<body data-module="umzug">
+
+  <header>
+    <div class="header-left">
+      <button type="button" class="btn-header" onclick="window.location.href='../../index.html'">Einsatzwahl / Setup</button>
+      <button type="button" class="btn-header" onclick="toggleGlobalSidebar()">Menü</button>
+      <div>
+        <h1>THW FOKUS – Umzug &amp; Streckendienst</h1>
+        <span id="umzug-mission-sub" style="font-size:0.75rem; color:#93c5fd; font-weight:700;">Einsatzleitung &amp; Streckenabsicherung</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="staerke-pill" id="header-staerke" title="Aktive Stärke">0/0/0 = 0</div>
+      <span id="clock-display" style="font-size:0.85rem; font-weight:700; color:var(--text-muted);">--:--:--</span>
+      <button type="button" class="btn-header" onclick="toggleModuleEtbDrawer()">ETB-Leiste</button>
+      <button type="button" class="btn-header" style="background:#003399; color:#fff;" onclick="exportCompleteMissionHandoverPackage()">Übergabepaket</button>
+      <button type="button" class="btn-header" id="btn-theme-toggle" onclick="cycleTheme()">Ansicht: Nacht</button>
+      <button type="button" class="btn-header btn-code666" onclick="triggerCode666()">CODE 666</button>
+    </div>
+  </header>
+
+  <aside id="global-sidebar" class="sidebar"></aside>
+
+  <!-- 5 REITER FÜR UMZUG & STRECKENDIENST -->
+  <nav>
+    <button class="active" id="nav-btn-etb" onclick="switchView('view-etb', this)">ETB</button>
+    <button id="nav-btn-map" onclick="switchView('view-map', this)">Streckenkarte</button>
+    <button id="nav-btn-sperren" onclick="switchView('view-sperren', this)">Sperrstellen &amp; Kaskaden</button>
+    <button id="nav-btn-kraefte" onclick="switchView('view-kraefte', this)">Kräfte &amp; Logistik</button>
+    <button id="nav-btn-kontakt" onclick="switchView('view-kontakt', this)">Kommunikation &amp; Funkplan</button>
+  </nav>
+
+  <main>
+    <!-- 1. ETB (START-REITER) -->
+    <div id="view-etb" class="view active" style="overflow-y: auto;">
+      <div id="embedded-etb-root"></div>
+    </div>
+
+    <!-- 2. STRECKENKARTE -->
+    <div id="view-map" class="view">
+      <div id="map"></div>
+      <div class="map-floating-controls">
+        <button class="btn-action" id="btn-draw-route" onclick="toggleDrawRouteMode()">Strecke zeichnen</button>
+        <button class="btn-action" id="btn-finish-route" style="display:none; background:#10b981; color:white;" onclick="finishDrawRoute()">Fertig</button>
+        <button class="btn-action" onclick="clearCustomRoute()">Strecke löschen</button>
+        <button class="btn-action" onclick="openNewCpModal()" style="background:var(--thw-blue); color:white;">Posten / Sperre hinzufügen</button>
+      </div>
+    </div>
+
+    <!-- 3. SPERRSTELLEN & KASKADEN -->
+    <div id="view-sperren" class="view">
+      <div class="container">
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-label">Sperrstellen gesamt</div>
+            <div class="kpi-val" id="kpi-total">0</div>
+          </div>
+          <div class="kpi-card" style="border-left:4px solid #ef4444;">
+            <div class="kpi-label">Dicht / Gesperrt</div>
+            <div class="kpi-val" id="kpi-closed" style="color:#ef4444;">0</div>
+          </div>
+          <div class="kpi-card" style="border-left:4px solid #10b981;">
+            <div class="kpi-label">Freigegeben</div>
+            <div class="kpi-val" id="kpi-open" style="color:#10b981;">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Zeitplan (Bezug / Sperre / Frei)</div>
+            <div class="kpi-val" style="font-size:0.9rem;" id="kpi-times">12:00 / 12:30 / 18:00</div>
+          </div>
+        </div>
+
+        <div class="action-toolbar">
+          <button class="btn-action" style="background:var(--thw-blue); color:white; font-weight:700;" onclick="openNewCpModal()">Neue Sperrstelle</button>
+          <button class="btn-action btn-danger" onclick="setAllClose()">Alle auf DICHT</button>
+          <button class="btn-action" style="background:#10b981; color:white; font-weight:700;" onclick="cascadeReleaseNext()">Folgesperre freigeben</button>
+          <button class="btn-action" onclick="resetParadeProgress()">Umzug-Durchlauf zurücksetzen</button>
+        </div>
+
+        <div id="cards-container" class="cards-grid"></div>
+      </div>
+    </div>
+
+    <!-- 4. KRÄFTE & LOGISTIK -->
+    <div id="view-kraefte" class="view">
+      <div class="container">
+        <div class="action-toolbar">
+          <button class="btn-action" style="background:var(--thw-blue); color:white; font-weight:700;" onclick="openNewHelferModal()">Helfer hinzufügen</button>
+          <button class="btn-action" style="background:var(--thw-blue); color:white; font-weight:700;" onclick="openNewFzgModal()">Fahrzeug hinzufügen</button>
+          <button class="btn-action" style="background:#f59e0b; color:#0f172a; font-weight:700;" onclick="openNewLogistikModal()">Material / Bauhof anfordern</button>
+        </div>
+
+        <h3 style="margin:8px 0; color:#60a5fa; font-size:0.95rem;">Einsatzkräfte (Helfer)</h3>
+        <div class="table-wrap" style="margin-bottom:18px;">
+          <table>
+            <thead><tr><th>Name</th><th>Zuteilung / Posten</th><th>Qualifikation</th><th>Funktion</th><th>Telefon</th><th style="text-align:right;">Aktion</th></tr></thead>
+            <tbody id="helfer-table-body"></tbody>
+          </table>
+        </div>
+
+        <h3 style="margin:8px 0; color:#60a5fa; font-size:0.95rem;">Fahrzeuge</h3>
+        <div class="table-wrap" style="margin-bottom:18px;">
+          <table>
+            <thead><tr><th>Typ</th><th>Funkrufname</th><th>Fahrer</th><th>Stärke</th><th>Standort / Posten</th><th style="text-align:right;">Aktion</th></tr></thead>
+            <tbody id="fzg-table-body"></tbody>
+          </table>
+        </div>
+
+        <h3 style="margin:8px 0; color:#60a5fa; font-size:0.95rem;">Material- &amp; Bauhoflogistik</h3>
+        <div id="logistik-list" class="cards-grid"></div>
+      </div>
+    </div>
+
+    <!-- 5. KOMMUNIKATION & FUNKPLAN -->
+    <div id="view-kontakt" class="view">
+      <iframe src="../../fachmodule/kontakt/kontakt.html" style="width:100%; height:100%; border:none;"></iframe>
+    </div>
+  </main>
+
+  <!-- MODALS (SPERRSTELLE, HELFER, FAHRZEUG, LOGISTIK, FUNK, CODE 666) -->
+  <div id="modal-edit" class="modal-backdrop" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal">
+      <div class="modal-h" id="edit-modal-title">Sperrstelle</div>
+      <input type="hidden" id="edit-id">
+      <div class="form-group"><label>Bezeichnung / Posten *</label><input type="text" id="edit-name"></div>
+      <div class="form-group"><label>Ort / Abschnitt</label><input type="text" id="edit-ort"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group"><label>Postenführer</label><input type="text" id="edit-fuehrer"></div>
+        <div class="form-group"><label>Telefon</label><input type="text" id="edit-phone"></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group"><label>Fahrzeug</label><select id="edit-fzg-select"></select></div>
+        <div class="form-group"><label>Absperrmaterial</label><input type="text" id="edit-mittel"></div>
+      </div>
+      <div class="form-group"><label>Auftrag</label><input type="text" id="edit-auftrag"></div>
+      <div class="form-group"><label>Zugeordnete Helfer</label><div id="helfer-assign-container" style="display:flex; flex-wrap:wrap; gap:6px;"></div></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:8px; align-items:end;">
+        <div class="form-group"><label>Lat</label><input type="text" id="edit-lat"></div>
+        <div class="form-group"><label>Lng</label><input type="text" id="edit-lng"></div>
+        <div class="form-group"><label style="display:flex; align-items:center; gap:5px;"><input type="checkbox" id="edit-locked"> Pin fixieren</label></div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button class="btn-action" style="flex:1;" onclick="document.getElementById('modal-edit').style.display='none'">Abbrechen</button>
+        <button class="btn-action btn-danger" id="btn-delete-checkpoint" style="display:none;" onclick="deleteCurrentCheckpoint()">Löschen</button>
+        <button class="btn-action" style="flex:1; background:var(--thw-blue); color:white;" onclick="saveEditCheckpoint()">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-helfer" class="modal-backdrop" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal">
+      <div class="modal-h" id="helfer-modal-title">Helfer erfassen</div>
+      <input type="hidden" id="edit-helfer-id">
+      <div class="form-group"><label>Name, Vorname *</label><input type="text" id="edit-helfer-name"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group">
+          <label>Qualifikation</label>
+          <select id="edit-helfer-qual">
+            <option value="H">Helfer (H)</option>
+            <option value="UF">Unterführer (UF)</option>
+            <option value="ZF">Führer (ZF)</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Funktion</label><input type="text" id="edit-helfer-role" placeholder="z. B. Postenführer"></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group"><label>Zuteilung / Posten</label><input type="text" id="edit-helfer-sp"></div>
+        <div class="form-group"><label>Telefon</label><input type="text" id="edit-helfer-phone"></div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button class="btn-action" style="flex:1;" onclick="document.getElementById('modal-helfer').style.display='none'">Abbrechen</button>
+        <button class="btn-action btn-danger" id="btn-delete-helfer" style="display:none;" onclick="deleteCurrentHelfer()">Löschen</button>
+        <button class="btn-action" style="flex:1; background:var(--thw-blue); color:white;" onclick="saveHelferData()">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-fzg" class="modal-backdrop" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal">
+      <div class="modal-h" id="fzg-modal-title">Fahrzeug erfassen</div>
+      <input type="hidden" id="edit-fzg-id">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group"><label>Typ *</label><input type="text" id="edit-fzg-typ" placeholder="z. B. GKW 1 / MTW"></div>
+        <div class="form-group"><label>Funkrufname *</label><input type="text" id="edit-fzg-funk"></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group"><label>Kraftfahrer</label><input type="text" id="edit-fzg-fahrer"></div>
+        <div class="form-group"><label>Standort / Posten</label><input type="text" id="edit-fzg-ort"></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:6px; align-items:end; margin-bottom:10px;">
+        <div class="form-group" style="margin:0;"><label>ZF</label><input type="number" id="edit-fzg-st-zf" value="0" oninput="updateFzgStaerkeSum()"></div>
+        <div class="form-group" style="margin:0;"><label>UF</label><input type="number" id="edit-fzg-st-uf" value="1" oninput="updateFzgStaerkeSum()"></div>
+        <div class="form-group" style="margin:0;"><label>HE</label><input type="number" id="edit-fzg-st-he" value="1" oninput="updateFzgStaerkeSum()"></div>
+        <div style="padding:8px; text-align:center; font-weight:800; background:var(--bg-main); border-radius:4px;">= <span id="edit-fzg-st-sum">2</span></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group"><label>Lat</label><input type="text" id="edit-fzg-lat"></div>
+        <div class="form-group"><label>Lng</label><input type="text" id="edit-fzg-lng"></div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button class="btn-action" style="flex:1;" onclick="document.getElementById('modal-fzg').style.display='none'">Abbrechen</button>
+        <button class="btn-action btn-danger" id="btn-delete-fzg" style="display:none;" onclick="deleteCurrentFzg()">Löschen</button>
+        <button class="btn-action" style="flex:1; background:var(--thw-blue); color:white;" onclick="saveFzgData()">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-logistik" class="modal-backdrop" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal">
+      <div class="modal-h">Material / Bauhof-Anforderung</div>
+      <div class="form-group"><label>Material / Bezeichnung *</label><input type="text" id="new-log-item" placeholder="z. B. 10x Absperrbaken + Blitzleuchten"></div>
+      <div class="form-group"><label>Menge</label><input type="text" id="new-log-qty" value="1"></div>
+      <div class="form-group"><label>Zielort / Posten</label><input type="text" id="new-log-ort"></div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button class="btn-action" style="flex:1;" onclick="document.getElementById('modal-logistik').style.display='none'">Abbrechen</button>
+        <button class="btn-action" style="flex:1; background:var(--thw-blue); color:white;" onclick="saveLogistikData()">Anfordern</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-edit-logistik" class="modal-backdrop" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal">
+      <div class="modal-h">Logistik-Anforderung bearbeiten</div>
+      <input type="hidden" id="edit-logistik-id">
+      <div class="form-group"><label>Material / Beschreibung</label><input type="text" id="edit-logistik-text"></div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="edit-logistik-status">
+          <option value="Offen">Offen</option>
+          <option value="Bauhof informiert">Bauhof informiert</option>
+          <option value="Erledigt">Erledigt</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button class="btn-action" style="flex:1;" onclick="document.getElementById('modal-edit-logistik').style.display='none'">Abbrechen</button>
+        <button class="btn-action" style="flex:1; background:var(--thw-blue); color:white;" onclick="saveEditLogistik()">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-quick-funk" class="modal-backdrop" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal">
+      <div class="modal-h" id="quick-funk-title">Funkkontakt</div>
+      <input type="hidden" id="quick-funk-id">
+      <div class="quick-grid">
+        <button type="button" class="quick-btn" onclick="selectQuickTemplate('Posten besetzt, einsatzbereit')">Posten besetzt</button>
+        <button type="button" class="quick-btn" onclick="selectQuickTemplate('Sperre eingerichtet (DICHT)')">Sperre DICHT</button>
+        <button type="button" class="quick-btn" onclick="selectQuickTemplate('Umzugsspitze passiert Posten')">Spitze passiert</button>
+        <button type="button" class="quick-btn" onclick="selectQuickTemplate('Materialnachforderung: ')">Materialnachforderung</button>
+      </div>
+      <div class="form-group"><label>Meldungstext</label><textarea id="quick-custom-text" rows="3"></textarea></div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button class="btn-action" style="flex:1;" onclick="document.getElementById('modal-quick-funk').style.display='none'">Abbrechen</button>
+        <button class="btn-action" style="flex:1; background:var(--thw-blue); color:white;" onclick="submitCustomQuickFunk()">Ins ETB übernehmen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-alarm" class="modal-backdrop" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal" style="border:2px solid #ef4444;">
+      <div class="modal-h" style="color:#ef4444;">ALARM: CODE 666 – SOFORTMASSNAHMEN</div>
+      <p style="font-size:0.85rem; line-height:1.5;">
+        1. Alle Posten halten den aktuellen Sperrzustand bei – keine eigenmächtigen Öffnungen!<br>
+        2. Rettungsgasse für Einsatzfahrzeuge sofort freimachen und sichern.<br>
+        3. Funkdisziplin halten – nur dringende Lagemeldungen an Zugtrupp.
+      </p>
+      <button class="btn-action btn-danger" style="width:100%; padding:10px; font-weight:700;" onclick="confirmCode666()">Bestätigen &amp; ins ETB eintragen</button>
+    </div>
+  </div>
+
+  <script src="../../core/etb_core.js"></script>
+  <script src="../../core/mission_manager.js"></script>
+  <script src="../../core/etb_ui.js"></script>
+  <script src="../../core/handover_bundle.js"></script>
+  <script src="../../core/offline_tiles.js"></script>
+  <script src="../../core/hazard_map_overlay.js"></script>
+  <script src="umzug.js"></script>
+  <script src="../../core/sidebar.js"></script>
+  <script src="../../core/sync_client.js"></script>
+  <script src="../../core/tools_sync_bridge.js"></script>
+  <script src="../../core/focus_guard.js"></script>
+  <script src="../../core/license_guard.js"></script>
+</body>
+</html>

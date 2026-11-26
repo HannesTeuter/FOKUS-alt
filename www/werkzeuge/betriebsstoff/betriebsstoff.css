@@ -1,0 +1,195 @@
+.bs-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* KPI-Übersicht oben */
+.bs-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.bs-kpi-card {
+  background: var(--bg-card, #1e293b);
+  border: 1px solid var(--border-color, #334155);
+  border-radius: 8px;
+  padding: 14px 16px;
+  border-left: 4px solid var(--thw-blue, #003399);
+}
+
+.bs-kpi-card.diesel { border-left-color: #f59e0b; }
+.bs-kpi-card.benzin { border-left-color: #10b981; }
+.bs-kpi-card.gemisch { border-left-color: #a855f7; }
+.bs-kpi-card.warnung { border-left-color: #ef4444; }
+
+.bs-kpi-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #94a3b8;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.bs-kpi-val {
+  font-size: 24px;
+  font-weight: 800;
+  color: #f8fafc;
+  margin-top: 4px;
+}
+
+.bs-kpi-sub {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+/* Tabs */
+.bs-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid #334155;
+  padding-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.bs-tab-btn {
+  padding: 9px 16px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #cbd5e1;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.bs-tab-btn.active {
+  background: var(--thw-blue, #003399);
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+/* Verbraucher-Karten */
+.bs-tracker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 14px;
+}
+
+.bs-unit-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+}
+
+.bs-unit-card.status-running {
+  border-color: #10b981;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.12);
+}
+
+.bs-unit-card.status-warn {
+  border-color: #f59e0b;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.2);
+}
+
+.bs-unit-card.status-crit {
+  border-color: #ef4444;
+  animation: bsPulseCrit 1.8s infinite;
+}
+
+@keyframes bsPulseCrit {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+  70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+.bs-tank-bar-bg {
+  width: 100%;
+  height: 12px;
+  background: #0f172a;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid #334155;
+}
+
+.bs-tank-bar-fill {
+  height: 100%;
+  transition: width 0.4s ease, background-color 0.4s ease;
+}
+
+.bs-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.bs-badge.Diesel { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+.bs-badge.Benzin { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+.bs-badge.Gemisch { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
+
+.bs-inp {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 5px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.bs-lbl {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  margin-bottom: 4px;
+}
+
+.bs-btn {
+  padding: 7px 12px;
+  border-radius: 5px;
+  border: none;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bs-btn-primary { background: #003399; color: #fff; }
+.bs-btn-success { background: #10b981; color: #fff; }
+.bs-btn-warn    { background: #f59e0b; color: #0f172a; }
+.bs-btn-danger  { background: #ef4444; color: #fff; }
+.bs-btn-ghost   { background: #334155; color: #e2e8f0; }
+
+.badge-ok {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid #10b981;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.badge-alert {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  border: 1px solid #ef4444;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}

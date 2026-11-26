@@ -1,0 +1,6 @@
+{
+  "appId": "de.thw.fokus",
+  "appName": "THW FOKUS",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

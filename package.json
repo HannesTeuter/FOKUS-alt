@@ -1,0 +1,65 @@
+{
+  "name": "thw-fokus",
+  "version": "1.0.0",
+  "description": "Führungs- Operations- Koordinations- Unterstützungs-System (FOKUS)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^6.0.0",
+    "docxtemplater": "^3.47.0",
+    "electron-updater": "^6.1.7",
+    "pizzip": "^3.1.7"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "de.thw.fokus",
+    "productName": "FOKUS",
+    "win": {
+      "icon": "logo.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "FOKUS",
+      "installerIcon": "logo.ico",
+      "uninstallerIcon": "logo.ico",
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "HannesTeuter",
+        "repo": "FOKUS-Releases"
+      }
+    ],
+    "files": [
+      "main.js",
+      "license_core.js",
+      "preload.js",
+      "logo.ico",
+      "www/**/*"
+    ]
+  },
+  "allowScripts": {
+    "electron@28.3.3": true,
+    "electron-winstaller@5.4.0": true
+  }
+}

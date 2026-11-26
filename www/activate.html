@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THW FOKUS – Lizenzaktivierung</title>
+  <link rel="stylesheet" href="core/base.css">
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #0f2547 0%, #071120 75%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+    .act-card {
+      width: 100%;
+      max-width: 580px;
+      background: #131c2e;
+      border: 1px solid #2a3b5c;
+      border-top: 5px solid #003399;
+      border-radius: 12px;
+      padding: 26px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .act-badge {
+      display: inline-block;
+      background: #003399;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .act-hwid-box {
+      background: #0b111e;
+      border: 1px solid #3b82f6;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin: 14px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .act-hwid-code {
+      font-family: Consolas, monospace;
+      font-size: 17px;
+      font-weight: 800;
+      color: #60a5fa;
+      letter-spacing: 1px;
+    }
+    .act-alert {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .act-info {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid #f59e0b;
+      color: #fde68a;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .act-textarea {
+      width: 100%;
+      min-height: 108px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid #2a3b5c;
+      background: #0b111e;
+      color: #f8fafc;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      resize: vertical;
+      box-sizing: border-box;
+    }
+    .act-textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+    .act-btn {
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .act-btn-primary { background: #003399; color: #fff; }
+    .act-btn-success { background: #10b981; color: #fff; }
+    .act-btn-ghost { background: rgba(255,255,255,0.08); color: #e2e8f0; border-color: #334155; }
+    .act-btn:hover { filter: brightness(1.12); }
+    .act-tiers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #20304c;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .act-tier-box {
+      background: #0b111e;
+      border: 1px solid #20304c;
+      border-radius: 6px;
+      padding: 8px;
+    }
+    .act-tier-box strong { color: #e2e8f0; display: block; margin-bottom: 3px; font-size: 11.5px; }
+  </style>
+</head>
+<body>
+  <div class="act-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <span class="act-badge">THW FOKUS – LIZENZAKTIVIERUNG</span>
+      <button type="button" class="act-btn act-btn-ghost" style="padding:5px 10px; font-size:11.5px;" onclick="window.electronAPI?.quitApp()">Beenden</button>
+    </div>
+
+    <h1 style="margin: 12px 0 6px 0; font-size: 21px;">Software auf diesem Gerät freischalten</h1>
+    <p style="margin: 0; font-size: 13px; color: #94a3b8; line-height: 1.55;">
+      Vor dem ersten Start benötigt THW FOKUS einen gültigen Lizenzschlüssel. Nach der Aktivierung läuft die Anwendung im Einsatz zu 100 % offline.
+    </p>
+
+    <div class="act-hwid-box">
+      <div>
+        <div style="font-size: 10.5px; font-weight: 700; color: #94a3b8; text-transform: uppercase;">Geräte-ID dieses Rechners (für Einzelplatz-Lizenz)</div>
+        <div class="act-hwid-code" id="act-device-id">Wird ermittelt...</div>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="act-btn act-btn-ghost" onclick="copyDeviceId()">Geräte-ID kopieren</button>
+        <button type="button" class="act-btn act-btn-primary" onclick="openLicenseShop()">Lizenz erwerben</button>
+      </div>
+    </div>
+
+    <div id="act-status-info" class="act-info"></div>
+    <div id="act-error-box" class="act-alert"></div>
+
+    <label for="act-key-input" style="display:block; font-size:12px; font-weight:700; color:#cbd5e1; margin-bottom:6px;">
+      Lizenzschlüssel einfügen (beginnt mit <code>FOKUS-...</code>) oder <code>.lic</code>-Datei wählen:
+    </label>
+    <textarea id="act-key-input" class="act-textarea" placeholder="FOKUS-eyJ..."></textarea>
+
+    <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+      <button type="button" class="act-btn act-btn-success" style="flex:1;" onclick="submitActivationKey()">Aktivieren &amp; Starten</button>
+      <button type="button" class="act-btn act-btn-primary" onclick="importLicFile()">.lic-Datei öffnen</button>
+      <button type="button" class="act-btn act-btn-ghost" onclick="checkRemoteRenewal()" title="Prüft online auf eine Fern-Verlängerung">Online prüfen</button>
+    </div>
+
+    <div class="act-tiers">
+      <div class="act-tier-box">
+        <strong>Einzelplatz Basis</strong>
+        1 PC (Geräte-ID) · 1 Tablet · Einsatz, Umzug, Kontakte, Vordrucke, Werkzeuge
+      </div>
+      <div class="act-tier-box">
+        <strong>Einzelplatz Pro</strong>
+        1 PC (Geräte-ID) · bis 4 Tablets · Alle Fachmodule (BR, ASÜ, Stab, Übergabe-PDF)
+      </div>
+      <div class="act-tier-box">
+        <strong>OV-Lizenz (Unbegrenzt)</strong>
+        Alle PCs im OV · Unbegrenzt Tablets · Voller Funktionsumfang + OV-Branding
+      </div>
+    </div>
+  </div>
+
+  <script src="core/focus_guard.js"></script>
+  <script>
+    let currentDeviceId = '';
+    let currentShopUrl = '';
+
+    async function loadActivationState() {
+      if (!window.electronAPI || !window.electronAPI.licenseGetStatus) return;
+      const st = await window.electronAPI.licenseGetStatus();
+      currentDeviceId = st.deviceId || 'Unbekannt';
+      currentShopUrl = st.shopUrl || '';
+      document.getElementById('act-device-id').innerText = currentDeviceId;
+
+      const infoEl = document.getElementById('act-status-info');
+      const errEl = document.getElementById('act-error-box');
+      infoEl.style.display = 'none';
+      errEl.style.display = 'none';
+
+      if (st.valid) {
+        window.location.replace('index.html');
+        return;
+      }
+
+      if (st.status === 'unconfigured') {
+        errEl.style.display = 'block';
+        errEl.innerText = st.reason;
+      } else if (st.status === 'revoked' || st.status === 'expired' || st.status === 'wrong_device' || st.status === 'invalid') {
+        errEl.style.display = 'block';
+        errEl.innerText = st.reason;
+      } else if (st.reason) {
+        infoEl.style.display = 'block';
+        infoEl.innerText = st.reason;
+      }
+    }
+
+    function openLicenseShop() {
+      if (!currentShopUrl) return;
+      if (window.electronAPI && window.electronAPI.openExternalUrl) {
+        window.electronAPI.openExternalUrl({ url: currentShopUrl });
+      }
+    }
+
+    function copyDeviceId() {
+      if (!currentDeviceId) return;
+      navigator.clipboard.writeText(currentDeviceId).then(() => {
+        const infoEl = document.getElementById('act-status-info');
+        infoEl.style.display = 'block';
+        infoEl.innerText = 'Geräte-ID "' + currentDeviceId + '" wurde in die Zwischenablage kopiert.';
+      });
+    }
+
+    async function submitActivationKey() {
+      const key = document.getElementById('act-key-input').value.trim();
+      const errEl = document.getElementById('act-error-box');
+      errEl.style.display = 'none';
+      if (!key) {
+        errEl.style.display = 'block';
+        errEl.innerText = 'Bitte zuerst einen Lizenzschlüssel einfügen oder eine .lic-Datei auswählen.';
+        return;
+      }
+      const res = await window.electronAPI.licenseActivate({ key });
+      if (res && res.valid) {
+        window.location.replace('index.html');
+      } else {
+        errEl.style.display = 'block';
+        errEl.innerText = (res && res.reason) || 'Lizenzschlüssel ungültig.';
+      }
+    }
+
+    async function importLicFile() {
+      const errEl = document.getElementById('act-error-box');
+      errEl.style.display = 'none';
+      const res = await window.electronAPI.licenseImportFile();
+      if (!res || res.canceled) return;
+      if (res.valid) {
+        window.location.replace('index.html');
+      } else {
+        errEl.style.display = 'block';
+        errEl.innerText = res.reason || 'Lizenzdatei ungültig.';
+      }
+    }
+
+    async function checkRemoteRenewal() {
+      const infoEl = document.getElementById('act-status-info');
+      const errEl = document.getElementById('act-error-box');
+      infoEl.style.display = 'block';
+      infoEl.innerText = 'Prüfe Online-Lizenzstatus auf GitHub...';
+      errEl.style.display = 'none';
+      const res = await window.electronAPI.licenseRefreshRemote();
+      if (res && res.status && res.status.valid) {
+        window.location.replace('index.html');
+      } else {
+        infoEl.style.display = 'none';
+        errEl.style.display = 'block';
+        errEl.innerText = (res && res.status && res.status.reason) || 'Keine aktive Verlängerung gefunden (oder offline).';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadActivationState();
+      if (window.electronAPI && typeof window.electronAPI.onLicenseStatusChanged === 'function') {
+        window.electronAPI.onLicenseStatusChanged((st) => {
+          if (st && st.valid) {
+            window.location.replace('index.html');
+          } else {
+            loadActivationState();
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

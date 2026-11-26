@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THW FOKUS – Atemschutzüberwachung &amp; Sammelstelle</title>
+  <link rel="stylesheet" href="../../core/base.css">
+  <link rel="stylesheet" href="agt.css">
+</head>
+<body data-module="agt">
+
+  <header>
+    <div class="header-left">
+      <button type="button" class="btn-header" onclick="toggleGlobalSidebar()">Zentrale</button>
+      <div>
+        <h1>Atemschutzüberwachung &amp; Sammelstelle</h1>
+        <span style="font-size:0.72rem; color:var(--text-muted);">Truppüberwachung, Totmannwarner-Check &amp; Flaschenpool</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <button type="button" id="agt-btn-sound" class="btn-header" onclick="toggleAgtAudioAlarm()">Akustik-Alarm: EIN</button>
+      <span id="agt-global-status" class="agt-badge-ok">Keine aktiven Warnungen</span>
+    </div>
+  </header>
+
+  <aside id="global-sidebar" class="sidebar"></aside>
+
+  <div class="container" id="agt-root"></div>
+
+  <!-- Overlay-Modal für Druckabfragen & Trupp-Details -->
+  <div id="agt-modal-backdrop" class="agt-modal-backdrop" style="display: none;" onclick="closeAgtModalOnBackdrop(event)">
+    <div class="agt-modal-box" id="agt-modal-content"></div>
+  </div>
+
+  <!-- Druck-Container für Atemschutzüberwachungs-Nachweis -->
+  <div id="agt-print-sheet" class="agt-print-only"></div>
+
+  <script src="../../core/sync_client.js"></script>
+  <script src="../../core/sidebar.js"></script>
+  <script src="agt.js"></script>
+  <script src="../../core/focus_guard.js"></script>
+  <script src="../../core/license_guard.js"></script>
+</body>
+</html>
